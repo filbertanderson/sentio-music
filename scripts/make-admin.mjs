@@ -1,5 +1,3 @@
-// Usage: node scripts/make-admin.mjs <username> "<Display Name>" <password>
-// Writes seed/first-admin.sql (git-ignored). Creates the first IT Admin (role id 1).
 import { pbkdf2Sync, randomBytes } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 const [u, name, pw] = process.argv.slice(2);

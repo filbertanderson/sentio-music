@@ -8,7 +8,7 @@ directory = "./public"
 [[d1_databases]]
 binding = "DB"
 database_name = "sentio-music-db"
-database_id = "PASTE_YOUR_DATABASE_ID_HERE"   # from: npx wrangler d1 create sentio-music-db
+database_id = "f9bccbda-1a4e-4bcd-b45a-42d3235e306e"   # from: npx wrangler d1 create sentio-music-db
 migrations_dir = "migrations"
 
 [vars]
