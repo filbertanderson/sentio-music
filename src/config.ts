@@ -2,6 +2,7 @@
 export const CONFIG = {
   storeName: 'Sentio Music',
   currency: 'IDR',
+  storeLang: 'id' as 'id' | 'en',   // customer-facing language; words are in src/store/text.ts
   sessionHours: 8,
   pbkdf2Iterations: 100000,   // Cloudflare Workers caps PBKDF2 at 100,000
   maxFailedLogins: 5,

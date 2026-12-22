@@ -51,3 +51,9 @@ After this, every push to `main` updates the live site and applies new database 
 Files: `src/routes/admin/products.ts`, `seed/dummy-products.sql`, `public/placeholder.svg`, plus small edits to `src/config.ts` and `src/index.ts`.
 Load dummy data: `npx wrangler d1 execute sentio-music-db --remote --file seed/dummy-products.sql`, then `npx wrangler deploy`.
 Permissions: `product.view` sees the list, `product.edit` changes details/stock/brands/categories and creates products (creating also needs `product.edit_price`), `product.edit_price` changes prices, `product.edit_images` changes images.
+
+## Phase 3: storefront (added)
+
+Files: `src/routes/store/home.ts` (home, catalog, product page, search, cart), `src/views/store-layout.ts`, `src/store/text.ts`.
+Customer-facing language: `storeLang` in `src/config.ts` ('id' or 'en'). Every customer-facing word is in `src/store/text.ts`.
+No database change in this phase. Deploy with `npx wrangler deploy`.
