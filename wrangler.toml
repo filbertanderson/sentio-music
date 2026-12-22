@@ -12,7 +12,7 @@ database_id = "f9bccbda-1a4e-4bcd-b45a-42d3235e306e"   # from: npx wrangler d1 c
 migrations_dir = "migrations"
 
 [vars]
-HASH_TEST = "1"   # set to "0" after you confirm login hashing works on the free plan
+HASH_TEST = "0"   # set to "0" after you confirm login hashing works on the free plan
 
 [observability]
 enabled = true

@@ -45,3 +45,9 @@ After this, every push to `main` updates the live site and applies new database 
 ## Export your data
 
 `npx wrangler d1 export sentio-music-db --remote --output backup.sql`
+
+## Phase 2: products (added)
+
+Files: `src/routes/admin/products.ts`, `seed/dummy-products.sql`, `public/placeholder.svg`, plus small edits to `src/config.ts` and `src/index.ts`.
+Load dummy data: `npx wrangler d1 execute sentio-music-db --remote --file seed/dummy-products.sql`, then `npx wrangler deploy`.
+Permissions: `product.view` sees the list, `product.edit` changes details/stock/brands/categories and creates products (creating also needs `product.edit_price`), `product.edit_price` changes prices, `product.edit_images` changes images.

@@ -12,6 +12,8 @@ export const CONFIG = {
     { label: 'Dashboard', href: '/admin', permission: null },
     { label: 'Admins', href: '/admin/admins', permission: 'admin.manage' },
     { label: 'Roles & permissions', href: '/admin/roles', permission: 'role.manage' },
-    // Phase 2+: Products, Promos, Orders, Reports, Audit log
+    { label: 'Products', href: '/admin/products', permission: 'product.view' },
+    { label: 'Brands & categories', href: '/admin/catalog', permission: 'product.edit' },
+    // Phase 3+: Promos, Orders, Reports, Audit log
   ] as { label: string; href: string; permission: string | null }[],
 };

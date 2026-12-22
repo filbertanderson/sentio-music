@@ -4,6 +4,7 @@ import { hashPassword } from './auth/password';
 import store from './routes/store/home';
 import adminAuth from './routes/admin/auth';
 import adminProtected from './routes/admin/protected';
+import adminProducts from './routes/admin/products';
 
 const app = new Hono<AppEnv>();
 
@@ -26,6 +27,7 @@ app.get('/__hashtest', async (c) => {
 app.route('/', store);
 app.route('/admin', adminAuth);       // /admin/login (public)
 app.route('/admin', adminProtected);  // everything else requires login
+app.route('/admin', adminProducts);   // products, brands, categories
 // Add new feature routes here, e.g. app.route('/admin/products', adminProducts);
 
 export default app;
