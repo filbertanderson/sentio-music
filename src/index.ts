@@ -28,11 +28,23 @@ app.get('/__hashtest', async (c) => {
   return c.json({ ok: true });
 });
 
+// Serve uploaded product images from Cloudflare R2.
+app.get('/media/:key', async (c) => {
+  const bucket = c.env.IMAGES;
+  if (!bucket) return c.notFound();
+  const obj = await bucket.get(c.req.param('key'));
+  if (!obj) return c.notFound();
+  const headers = new Headers();
+  obj.writeHttpMetadata(headers);
+  headers.set('etag', obj.httpEtag);
+  return new Response(obj.body, { headers });
+});
+
 app.route('/', store);
 app.route('/', checkout);
-app.route('/admin', adminAuth);       // /admin/login (public)
-app.route('/admin', adminProtected);  // everything else requires login
-app.route('/admin', adminProducts);   // products, brands, categories
+app.route('/admin', adminAuth);      // /admin/login (public)
+app.route('/admin', adminProtected); // everything else requires login
+app.route('/admin', adminProducts);  // products, brands, categories
 app.route('/admin', adminOrders);
 app.route('/admin', adminPromos);
 app.route('/admin', adminSettings);

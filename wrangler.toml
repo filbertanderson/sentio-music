@@ -16,3 +16,7 @@ HASH_TEST = "0"   # set to "0" after you confirm login hashing works on the free
 
 [observability]
 enabled = true
+
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "sentio-music-images"

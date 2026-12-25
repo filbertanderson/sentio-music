@@ -61,10 +61,18 @@ async function formPage(c: any, p: any, err = '') {
   if (!isNew) {
     const imgs = (await db.prepare('SELECT id,url FROM product_images WHERE product_id=? ORDER BY sort_order,id').bind(p.id).all<any>()).results;
     const canImg = auth.perms.has('product.edit_images');
-    images = `<div class="card"><b>Images</b><p><small>Paste an image link. File upload arrives when storage is switched on.</small></p>
-      ${imgs.map((i) => `<div style="display:inline-block;margin:6px;text-align:center"><img src="${esc(i.url)}" style="width:90px;height:90px;object-fit:cover;border-radius:6px;background:#222833"><br>
-      ${canImg ? `<form method="post" action="/admin/products/${p.id}/images/${i.id}/delete"><button class="sec">Remove</button></form>` : ''}</div>`).join('') || '<p>No images yet.</p>'}
-      ${canImg ? `<form method="post" action="/admin/products/${p.id}/images"><input name="url" placeholder="https://... or /placeholder.svg" style="width:60%"> <button>Add image</button></form>` : ''}</div>`;
+    images = `<div class="card"><b>Images</b><p><small>Upload an image file from your computer or paste an image link.</small></p>
+      ${imgs.map((i) => `<div style="display:inline-block;margin:6px;text-align:center"><img src="${esc(i.url)}" style="width:90px;height:90px;object-fit:cover;border-radius:10px;background:#f3ede3;border:1px solid #e6ddd0"><br>
+      ${canImg ? `<form method="post" action="/admin/products/${p.id}/images/${i.id}/delete" style="margin-top:4px"><button class="sec">Remove</button></form>` : ''}</div>`).join('') || '<p>No images yet.</p>'}
+      ${canImg ? `
+      <form method="post" action="/admin/products/${p.id}/images/upload" enctype="multipart/form-data" style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <input type="file" name="file" accept="image/*" required>
+        <button type="submit">Upload image</button>
+      </form>
+      <form method="post" action="/admin/products/${p.id}/images" style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <input name="url" placeholder="https://... or /placeholder.svg" style="flex:1;min-width:220px">
+        <button class="sec" type="submit">Add link</button>
+      </form>` : ''}</div>`;
   }
   return page(isNew ? 'New product' : 'Edit product', `${err ? `<p class="err">${esc(err)}</p>` : ''}
     <form method="post" action="${isNew ? '/admin/products' : `/admin/products/${p.id}`}"><div class="card">
@@ -76,8 +84,8 @@ async function formPage(c: any, p: any, err = '') {
     <label>Price (Rupiah, whole number)</label><input name="price" type="number" min="0" value="${esc(p.price ?? 0)}" ${pr}>
     <label>Stock</label><input name="stock" type="number" min="0" value="${esc(p.stock ?? 0)}" ${e}>
     <label>Weight in grams (used for shipping)</label><input name="weight_grams" type="number" min="0" value="${esc(p.weight_grams ?? 1000)}" ${e}>
-    <label>Description</label><textarea name="description" rows="4" ${e} style="width:100%;background:#0f1115;color:inherit;border:1px solid #333b49;border-radius:6px;padding:8px">${esc(p.description)}</textarea>
-    <label>Specs (one per line, as Name: Value)</label><textarea name="specs" rows="4" ${e} style="width:100%;background:#0f1115;color:inherit;border:1px solid #333b49;border-radius:6px;padding:8px">${esc(specsText(p.specs))}</textarea>
+    <label>Description</label><textarea name="description" rows="4" ${e} style="width:100%">${esc(p.description)}</textarea>
+    <label>Specs (one per line, as Name: Value)</label><textarea name="specs" rows="4" ${e} style="width:100%">${esc(specsText(p.specs))}</textarea>
     <label><input type="checkbox" name="is_active" value="1" ${p.is_active === 0 ? '' : 'checked'} ${e}> Visible in the store</label>
     <p><button>Save</button> <a href="/admin/products">Back</a></p></div></form>${images}`, auth);
 }
@@ -137,6 +145,31 @@ r.post('/products/:id', requirePerm('product.view'), async (c) => {
 });
 
 // ---------- Images ----------
+r.post('/products/:id/images/upload', requirePerm('product.edit_images'), async (c) => {
+  const id = Number(c.req.param('id'));
+  const bucket = c.env.IMAGES;
+  if (!bucket) return c.text('R2 storage is not configured', 500);
+
+  const form = await c.req.formData();
+  const file = form.get('file');
+  if (!(file instanceof File) || file.size === 0) {
+    return c.redirect(`/admin/products/${id}`);
+  }
+
+  const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const key = `p${id}-${Date.now()}.${ext}`;
+
+  await bucket.put(key, await file.arrayBuffer(), {
+    httpMetadata: { contentType: file.type || 'application/octet-stream' },
+  });
+
+  const url = `/media/${key}`;
+  const m = await c.env.DB.prepare('SELECT COALESCE(MAX(sort_order),-1)+1 n FROM product_images WHERE product_id=?').bind(id).first<{ n: number }>();
+  await c.env.DB.prepare('INSERT INTO product_images (product_id,url,sort_order) VALUES (?,?,?)').bind(id, url, m?.n ?? 0).run();
+  await audit(c.env.DB, c.get('auth').id, 'product.add_image', 'product', id, { url });
+  return c.redirect(`/admin/products/${id}`);
+});
+
 r.post('/products/:id/images', requirePerm('product.edit_images'), async (c) => {
   const id = Number(c.req.param('id'));
   const url = String((await c.req.parseBody()).url || '').trim();

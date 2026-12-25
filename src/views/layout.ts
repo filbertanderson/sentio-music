@@ -35,6 +35,7 @@ td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertica
 tr:last-child td{border-bottom:none}
 tbody tr:hover td{background:#fcfaf6}
 input,select,textarea,button{font:inherit;padding:9px 13px;border-radius:10px;border:1px solid var(--line);background:#ffffff;color:var(--tx);transition:all .18s ease}
+textarea{background:#ffffff!important;color:#1f1a17!important;border-color:var(--line)!important}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px rgba(166,124,55,0.14)}
 button{background:var(--tx);border-color:var(--tx);color:#ffffff;font-weight:500;font-size:13px;letter-spacing:0.04em;padding:9px 18px;border-radius:999px;cursor:pointer}
 button:hover{background:var(--ac);border-color:var(--ac);transform:translateY(-1px);box-shadow:var(--shadow-sm)}

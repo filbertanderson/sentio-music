@@ -1,4 +1,4 @@
-export type Env = { DB: D1Database; HASH_TEST?: string };
+export type Env = { DB: D1Database; IMAGES?: R2Bucket; HASH_TEST?: string };
 export type Auth = {
   id: number; username: string; displayName: string; roleId: number;
   mustChange: boolean; perms: Set<string>;
