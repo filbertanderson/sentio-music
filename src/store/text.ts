@@ -1,7 +1,9 @@
 import { CONFIG } from '../config';
+import { checkoutId } from './checkout-text';
 
 // All customer-facing words live here. Change a word once and it changes everywhere.
 const id = {
+  ...checkoutId,
   shopNow: 'Belanja sekarang', heroSub: 'Alat musik pilihan, dikirim ke seluruh Indonesia.', newArrivals: 'Produk terbaru',
   categories: 'Kategori', viewAll: 'Lihat semua', products: 'Produk', searchPlaceholder: 'Cari alat musik...', search: 'Cari',
   cart: 'Keranjang', addToCart: 'Tambah ke keranjang', inStock: 'Stok tersedia', outOfStock: 'Stok habis', stockLeft: 'Sisa stok',
@@ -12,7 +14,7 @@ const id = {
   specs: 'Spesifikasi', description: 'Deskripsi', next: 'Berikutnya', prev: 'Sebelumnya', footer: 'Pengiriman ke seluruh Indonesia',
   notFound: 'Halaman tidak ditemukan.', stockAdjusted: 'Jumlah disesuaikan dengan stok yang tersedia.',
 };
-const en: typeof id = {
+const en: Partial<typeof id> = {
   shopNow: 'Shop now', heroSub: 'Quality instruments, shipped across Indonesia.', newArrivals: 'New arrivals',
   categories: 'Categories', viewAll: 'View all', products: 'Products', searchPlaceholder: 'Search instruments...', search: 'Search',
   cart: 'Cart', addToCart: 'Add to cart', inStock: 'In stock', outOfStock: 'Out of stock', stockLeft: 'Left in stock',
@@ -24,4 +26,4 @@ const en: typeof id = {
   notFound: 'Page not found.', stockAdjusted: 'Quantity adjusted to available stock.',
 };
 const T = { id, en };
-export const t = (k: keyof typeof id) => (T[CONFIG.storeLang] ?? id)[k];
+export const t = (k: keyof typeof id): string => T[CONFIG.storeLang]?.[k] ?? id[k];

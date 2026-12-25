@@ -14,7 +14,7 @@ const IMG = `(SELECT url FROM product_images WHERE product_id=p.id ORDER BY sort
 // ----- Cart lives in a cookie as "productId:qty,productId:qty" (no customer accounts needed) -----
 const CART = 'sm_cart';
 type Cart = Record<number, number>;
-const readCart = (c: any): Cart => {
+export const readCart = (c: any): Cart => {
   const out: Cart = {};
   for (const part of (getCookie(c, CART) || '').split(',')) {
     const [i, q] = part.split(':').map(Number);
@@ -22,10 +22,10 @@ const readCart = (c: any): Cart => {
   }
   return out;
 };
-const writeCart = (c: any, cart: Cart) =>
+export const writeCart = (c: any, cart: Cart) =>
   setCookie(c, CART, Object.entries(cart).map(([i, q]) => `${i}:${q}`).join(','),
     { httpOnly: true, secure: new URL(c.req.url).protocol === 'https:', sameSite: 'Lax', path: '/', maxAge: 2592000 });
-const count = (cart: Cart) => Object.values(cart).reduce((a, b) => a + b, 0);
+export const count = (cart: Cart) => Object.values(cart).reduce((a, b) => a + b, 0);
 
 const card = (p: any) => `<a class="pc" href="/p/${esc(p.slug)}"><img src="${esc(p.img || '/placeholder.svg')}" alt="${esc(p.name)}" loading="lazy">
   <div><small>${esc(p.brand || '')}</small><h3>${esc(p.name)}</h3><b>${money(p.price)}</b>${p.stock > 0 ? '' : `<br><small class="err">${t('outOfStock')}</small>`}</div></a>`;
@@ -138,7 +138,7 @@ r.get('/cart', async (c) => {
   });
   return c.html(shop(t('cart'), lines.length ? `${adjusted ? `<p class="err">${t('stockAdjusted')}</p>` : ''}
     <table>${lines.join('')}</table><h2>${t('subtotal')}: ${money(subtotal)}</h2><p class="mut">${t('shippingNote')}</p>
-    <button disabled>${t('checkout')}</button> <small class="mut">${t('checkoutSoon')}</small>` : `<p class="mut">${t('cartEmpty')}</p><a class="btn" href="/products">${t('shopNow')}</a>`,
+    <a class="btn" href="/checkout">${t('checkout')}</a>` : `<p class="mut">${t('cartEmpty')}</p><a class="btn" href="/products">${t('shopNow')}</a>`,
     { cart: n }));
 });
 

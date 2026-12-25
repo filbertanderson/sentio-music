@@ -57,3 +57,11 @@ Permissions: `product.view` sees the list, `product.edit` changes details/stock/
 Files: `src/routes/store/home.ts` (home, catalog, product page, search, cart), `src/views/store-layout.ts`, `src/store/text.ts`.
 Customer-facing language: `storeLang` in `src/config.ts` ('id' or 'en'). Every customer-facing word is in `src/store/text.ts`.
 No database change in this phase. Deploy with `npx wrangler deploy`.
+
+## Phase 4: checkout and orders (added)
+
+New: `migrations/0002_phase4_checkout.sql` (run `npm run db:remote` BEFORE deploying), `src/services/shop.ts`, `src/routes/store/checkout.ts`,
+`src/routes/admin/orders.ts`, `promos.ts`, `settings.ts`, `src/store/checkout-text.ts`, `public/qris-dummy.svg`.
+Flow: cart > checkout (guest) > order page with QRIS/bank details > customer taps "I have paid" or sends proof by WhatsApp > admin marks payment received > processing > shipped (tracking number) > completed.
+Stock is reserved when the order is placed and returned if the order is cancelled or unpaid past the expiry time.
+Set your real bank details, QRIS image, WhatsApp number and shipping rates in Admin > Settings. Shipping rates installed by the migration are DUMMY.

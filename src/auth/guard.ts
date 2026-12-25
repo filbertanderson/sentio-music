@@ -34,3 +34,6 @@ export const requirePerm = (perm: string): MiddlewareHandler<AppEnv> => async (c
   if (!auth.perms.has(perm)) return c.html(page('Forbidden', '<p>You do not have permission for this page.</p>', auth), 403);
   await next();
 };
+
+// For routes mounted after the login middleware: runs it only if it has not run yet.
+export const ensureAuth = async (c: any, next: any) => (c.get('auth') ? next() : requireAuth()(c, next));

@@ -1,0 +1,23 @@
+// Customer-facing words for checkout and orders (Indonesian). English can be added in text.ts under `en`.
+export const checkoutId = {
+  checkoutTitle: 'Checkout', recipient: 'Data penerima', fullName: 'Nama lengkap', phone: 'No. WhatsApp / HP', email: 'Email (opsional)',
+  addressLabel: 'Alamat lengkap', city: 'Kota / Kabupaten', province: 'Provinsi', postal: 'Kode pos', choose: 'Pilih provinsi',
+  promoCode: 'Kode promo', applyPromo: 'Terapkan', promoApplied: 'Kode promo diterapkan.', discount: 'Diskon', shipping: 'Ongkos kirim',
+  pickProvince: 'Pilih provinsi dulu', total: 'Total', placeOrder: 'Buat pesanan', recalc: 'Hitung ulang', orderSummary: 'Ringkasan pesanan',
+  consent: 'Saya setuju data saya diproses untuk pesanan ini sesuai kebijakan privasi toko.',
+  uniqueNote: 'Kode unik 3 digit akan ditambahkan ke total untuk memudahkan verifikasi pembayaran.',
+  orderNumber: 'Nomor pesanan', payTitle: 'Selesaikan pembayaran', payBefore: 'Bayar sebelum', payExactly: 'Transfer tepat sebesar',
+  payHow: 'Scan QRIS atau transfer ke rekening berikut:', iHavePaid: 'Saya sudah bayar', paidReported: 'Terima kasih! Kami sedang memverifikasi pembayaran Anda.',
+  sendProof: 'Kirim bukti bayar via WhatsApp', trackingNo: 'No. resi', trackOrder: 'Lacak pesanan',
+  lookupHelp: 'Masukkan nomor pesanan dan nomor HP yang dipakai saat memesan.', findOrder: 'Cari pesanan',
+  orderNotFound: 'Pesanan tidak ditemukan. Periksa nomor pesanan dan nomor HP.', myOrders: 'Pesanan Anda', shipTo: 'Dikirim ke',
+  items: 'Barang', cancelledNote: 'Pesanan ini dibatalkan.',
+  st_pending_payment: 'Menunggu pembayaran', st_awaiting_verification: 'Menunggu verifikasi', st_paid: 'Pembayaran diterima',
+  st_processing: 'Sedang diproses', st_shipped: 'Dikirim', st_completed: 'Selesai', st_cancelled: 'Dibatalkan',
+  err_required: 'Mohon lengkapi semua data yang wajib (alamat minimal 10 karakter).', err_phone: 'Nomor HP tidak valid.',
+  err_email: 'Format email tidak valid.', err_postal: 'Kode pos harus 5 angka.', err_province: 'Provinsi belum dipilih.',
+  err_consent: 'Anda perlu menyetujui pemrosesan data.', err_stock: 'Pesanan gagal dibuat karena stok berubah. Mohon periksa keranjang dan coba lagi.',
+  promo_unknown: 'Kode promo tidak ditemukan.', promo_inactive: 'Kode promo tidak aktif atau sudah berakhir.',
+  promo_min: 'Belum memenuhi minimum belanja untuk kode ini.', promo_limit: 'Kuota kode promo sudah habis.',
+  promo_used: 'Anda sudah mencapai batas pemakaian kode ini.',
+};

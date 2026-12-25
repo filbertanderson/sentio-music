@@ -5,6 +5,10 @@ import store from './routes/store/home';
 import adminAuth from './routes/admin/auth';
 import adminProtected from './routes/admin/protected';
 import adminProducts from './routes/admin/products';
+import adminOrders from './routes/admin/orders';
+import adminPromos from './routes/admin/promos';
+import adminSettings from './routes/admin/settings';
+import checkout from './routes/store/checkout';
 
 const app = new Hono<AppEnv>();
 
@@ -25,9 +29,13 @@ app.get('/__hashtest', async (c) => {
 });
 
 app.route('/', store);
+app.route('/', checkout);
 app.route('/admin', adminAuth);       // /admin/login (public)
 app.route('/admin', adminProtected);  // everything else requires login
 app.route('/admin', adminProducts);   // products, brands, categories
+app.route('/admin', adminOrders);
+app.route('/admin', adminPromos);
+app.route('/admin', adminSettings);
 // Add new feature routes here, e.g. app.route('/admin/products', adminProducts);
 
 export default app;
