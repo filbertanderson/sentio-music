@@ -8,6 +8,8 @@ import adminProducts from './routes/admin/products';
 import adminOrders from './routes/admin/orders';
 import adminPromos from './routes/admin/promos';
 import adminSettings from './routes/admin/settings';
+import adminDashboard from './routes/admin/dashboard';
+import { logView } from './services/traffic';
 import checkout from './routes/store/checkout';
 
 const app = new Hono<AppEnv>();
@@ -19,6 +21,15 @@ app.use('*', async (c, next) => {
     if (o && new URL(o).host !== new URL(c.req.url).host) return c.text('Bad origin', 403);
   }
   await next();
+});
+
+// Count storefront page views for the dashboard (HTML pages only; no IP address is stored).
+app.use('*', async (c, next) => {
+  await next();
+  const p = new URL(c.req.url).pathname;
+  if (c.req.method === 'GET' && c.res.status === 200 && !p.startsWith('/admin') && !p.startsWith('/__') &&
+      (c.res.headers.get('content-type') || '').includes('text/html'))
+    c.executionCtx.waitUntil(logView(c));
 });
 
 // Phase 0 test: if this returns ok on the free plan, password hashing fits the CPU limit.
@@ -48,6 +59,7 @@ app.route('/admin', adminProducts);  // products, brands, categories
 app.route('/admin', adminOrders);
 app.route('/admin', adminPromos);
 app.route('/admin', adminSettings);
+app.route('/admin', adminDashboard); // dashboard at /admin, CSV exports
 // Add new feature routes here, e.g. app.route('/admin/products', adminProducts);
 
 export default app;

@@ -12,7 +12,7 @@ r.use('/settings/*', ensureAuth);
 r.get('/settings', requirePerm('settings.manage'), async (c) => {
   const s = await getSettings(c.env.DB), zones = await getZones(c.env.DB);
   const area = (k: string, label: string, rows = 3) => `<label>${label}</label><textarea name="${k}" rows="${rows}" style="width:100%;background:#0f1115;color:inherit;border:1px solid #333b49;border-radius:6px;padding:8px">${esc(s[k] || '')}</textarea>`;
-  return c.html(page('Settings', `${c.req.query('saved') ? '<p style="color:#7fd48a">Saved.</p>' : ''}<form method="post" action="/admin/settings"><div class="card"><b>Payment and orders</b>
+  return c.html(page('Settings', `${c.req.query('saved') ? '<p style="color:#2f7d3b">Saved.</p>' : ''}<form method="post" action="/admin/settings"><div class="card"><b>Payment and orders</b>
     ${area('bank_info', 'Bank transfer details shown at checkout')}
     <label>QRIS image link (https://... or /file.svg)</label><input name="qris_image_url" value="${esc(s.qris_image_url || '')}" style="width:100%">
     <label>WhatsApp number for payment proof (digits with country code, e.g. 6281234567890; empty hides the button)</label><input name="whatsapp_number" value="${esc(s.whatsapp_number || '')}">

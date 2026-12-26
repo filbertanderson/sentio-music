@@ -10,19 +10,6 @@ import { esc, page } from '../../views/layout';
 const r = new Hono<AppEnv>();
 r.use('*', requireAuth());
 
-// ---------- Dashboard ----------
-r.get('/', async (c) => {
-  const db = c.env.DB;
-  const [p, o, a] = await db.batch([
-    db.prepare('SELECT COUNT(*) n FROM products'),
-    db.prepare('SELECT COUNT(*) n FROM orders'),
-    db.prepare('SELECT COUNT(*) n FROM admins WHERE is_active=1'),
-  ]);
-  const n = (x: any) => x.results[0].n;
-  return c.html(page('Dashboard', `<div class="card">Products: <b>${n(p)}</b> &nbsp; Orders: <b>${n(o)}</b> &nbsp; Active admins: <b>${n(a)}</b></div>
-    <p style="color:#9aa3b2">Sales and traffic charts arrive in Phase 5.</p>`, c.get('auth')));
-});
-
 // ---------- Logout / own password ----------
 r.post('/logout', async (c) => {
   const t = getCookie(c, COOKIE);

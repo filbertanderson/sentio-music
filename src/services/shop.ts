@@ -1,4 +1,5 @@
 import { audit } from '../db/audit';
+import { CONFIG } from '../config';
 
 export const money = (n: number) => 'Rp ' + new Intl.NumberFormat('id-ID').format(n);
 export const intOr = (v: unknown, d = 0) => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n >= 0 ? n : d; };
@@ -63,3 +64,19 @@ export async function expireOrders(db: D1Database) {
     .bind(new Date().toISOString()).all<{ id: number }>()).results;
   for (const o of old) await cancelOrder(db, o.id, null, 'expired');
 }
+
+// Ready-to-send WhatsApp message for an order, based on its status (customer-facing, Indonesian).
+export function waMessage(o: any) {
+  const hi = `Halo ${o.customer_name}, `, no = o.order_number;
+  const m: Record<string, string> = {
+    pending_payment: `${hi}pesanan ${no} di ${CONFIG.storeName} sebesar ${money(o.total)} menunggu pembayaran hingga ${fmtDate(o.expires_at)}. Mohon transfer sesuai nominal ya. Terima kasih!`,
+    awaiting_verification: `${hi}kami sedang memverifikasi pembayaran pesanan ${no}. Jika belum mengirim bukti bayar, mohon kirim di chat ini ya. Terima kasih!`,
+    paid: `${hi}pembayaran pesanan ${no} sudah kami terima dan pesanan segera kami siapkan. Terima kasih!`,
+    processing: `${hi}pesanan ${no} sedang kami siapkan untuk dikirim. Kami kabari begitu sudah dikirim ya.`,
+    shipped: `${hi}pesanan ${no} sudah dikirim${o.tracking_number ? ` dengan nomor resi ${o.tracking_number}` : ''}. Kabari kami jika sudah diterima ya. Terima kasih!`,
+    completed: `${hi}terima kasih sudah berbelanja di ${CONFIG.storeName}! Jika ada kendala dengan pesanan ${no}, silakan balas pesan ini.`,
+    cancelled: `${hi}pesanan ${no} telah dibatalkan. Jika ada pertanyaan, silakan balas pesan ini.`,
+  };
+  return m[o.status] || `${hi}terkait pesanan ${no}.`;
+}
+export const waLink = (o: any) => `https://wa.me/${o.customer_phone}?text=${encodeURIComponent(waMessage(o))}`;

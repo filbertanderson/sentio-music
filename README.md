@@ -65,3 +65,10 @@ New: `migrations/0002_phase4_checkout.sql` (run `npm run db:remote` BEFORE deplo
 Flow: cart > checkout (guest) > order page with QRIS/bank details > customer taps "I have paid" or sends proof by WhatsApp > admin marks payment received > processing > shipped (tracking number) > completed.
 Stock is reserved when the order is placed and returned if the order is cancelled or unpaid past the expiry time.
 Set your real bank details, QRIS image, WhatsApp number and shipping rates in Admin > Settings. Shipping rates installed by the migration are DUMMY.
+
+## Phase 5: operations dashboard (added)
+
+New: `migrations/0003_phase5_operations.sql` (run `npm run db:remote` BEFORE deploying), `src/routes/admin/dashboard.ts` (dashboard at /admin + CSV exports),
+`src/services/report-sql.ts`, `src/services/traffic.ts`. Changed: `orders.ts` (follow-up, notes, edit), `shop.ts` (WhatsApp messages), `protected.ts`, `index.ts`.
+Permissions added: `order.note` (notes and follow-up log) and `order.edit` (edit delivery details). Give them to other roles under Admin > Roles & permissions.
+Traffic: page views are logged without IP addresses (daily-changing one-way visitor hash) and deleted after 90 days. Mention analytics in your privacy policy.

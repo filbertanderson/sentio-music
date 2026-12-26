@@ -41,7 +41,7 @@ async function render(c: any, v: Record<string, string>, err = '', code = 200) {
     `<p><small>${label}</small><br><input name="${name}" value="${val(name)}" style="width:100%" ${extra}></p>`;
   const provs = q.zones.flatMap((z) => z.provinces).sort();
   const total = q.subtotal - q.discount + (q.shipping ?? 0);
-  const promoNote = v.promo ? (q.promo ? `<small style="color:#7fd48a">${T('promoApplied')}</small>` : `<small class="err">${T(q.promoErr)}</small>`) : '';
+  const promoNote = v.promo ? (q.promo ? `<small style="color:#2f7d3b">${T('promoApplied')}</small>` : `<small class="err">${T(q.promoErr)}</small>`) : '';
   return c.html(shop(T('checkoutTitle'), `${err ? `<p class="err">${esc(err)}</p>` : ''}
     <form method="post" action="/checkout"><div class="two"><div><h2>${T('recipient')}</h2>
     ${field(T('fullName'), 'name', 'required')}${field(T('phone'), 'phone', 'required inputmode="tel"')}${field(T('email'), 'email', 'type="email"')}
@@ -144,7 +144,7 @@ r.get('/order/:no', async (c) => {
   if (!o) return c.html(shop(T('trackOrder'), lookupForm(T('orderNotFound')), { cart: cartN }), 404);
   const items = (await db.prepare('SELECT product_name,unit_price,quantity FROM order_items WHERE order_id=?').bind(o.id).all<any>()).results;
   const s = await getSettings(db);
-  const colors: Record<string, string> = { cancelled: '#ff8a8a', completed: '#7fd48a', shipped: '#7fd48a', paid: '#7fd48a' };
+  const colors: Record<string, string> = { cancelled: '#b9382c', completed: '#2f7d3b', shipped: '#2f7d3b', paid: '#2f7d3b' };
   const wa = s.whatsapp_number ? `https://wa.me/${encodeURIComponent(s.whatsapp_number)}?text=${encodeURIComponent(`Halo, saya sudah bayar pesanan ${no} sebesar ${money(o.total)}`)}` : '';
   const pay = o.status === 'pending_payment' ? `<div class="pc" style="padding:16px;margin:16px 0"><h2 style="margin-top:0">${T('payTitle')}</h2>
     <p>${T('payExactly')} <b style="font-size:22px;color:var(--ac)">${money(o.total)}</b>${o.unique_code ? ` <small class="mut">(+${o.unique_code})</small>` : ''}</p>
