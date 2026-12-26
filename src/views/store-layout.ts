@@ -8,6 +8,7 @@ const css = `
   --bg: #faf7f2;
   --panel: #ffffff;
   --panel-alt: #f3ede3;
+  --header: rgba(250, 247, 242, 0.90);
   --line: #e6ddd0;
   --tx: #1f1a17;
   --mut: #6f6459;
@@ -16,6 +17,21 @@ const css = `
   --ac-ink: #ffffff;
   --shadow-sm: 0 4px 16px rgba(31, 26, 23, 0.05);
   --shadow-md: 0 14px 36px rgba(31, 26, 23, 0.10);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #141210;
+  --panel: #1e1a17;
+  --panel-alt: #28231e;
+  --header: rgba(20, 18, 16, 0.90);
+  --line: #332d27;
+  --tx: #f5efe6;
+  --mut: #aba093;
+  --ac: #d4a857;
+  --ac-hover: #e3bd72;
+  --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.42);
 }
 
 * { box-sizing: border-box; }
@@ -27,6 +43,7 @@ body {
   font: 15px/1.6 'DM Sans', system-ui, -apple-system, sans-serif;
   background: var(--bg);
   color: var(--tx);
+  transition: background .25s ease, color .25s ease;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -58,36 +75,58 @@ header {
   gap: 20px;
   align-items: center;
   flex-wrap: wrap;
-  padding: 16px 28px;
-  border-bottom: 1px solid rgba(166, 124, 55, 0.16);
-  background: rgba(250, 247, 242, 0.86);
+  padding: 12px 28px;
+  border-bottom: 1px solid var(--line);
+  background: var(--header);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
 header .logo {
-  font-weight: 700;
-  font-size: 27px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--tx);
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-shrink: 0;
 }
 
-header .logo::before {
-  content: '♪';
+header .logo img {
+  height: 48px;
+  width: auto;
+  display: block;
+}
+
+.logo-light { display: block; }
+.logo-dark { display: none; }
+[data-theme="dark"] .logo-light { display: none !important; }
+[data-theme="dark"] .logo-dark { display: block !important; }
+
+.top-nav {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.top-nav a {
+  color: var(--tx);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 0;
+  border-bottom: 2px solid transparent;
+  transition: all .18s ease;
+}
+
+.top-nav a:hover {
   color: var(--ac);
-  font-size: 20px;
-  font-weight: 400;
+  border-bottom-color: var(--ac);
 }
 
 header form {
   flex: 1;
-  min-width: 200px;
-  max-width: 520px;
-  margin: 0 auto;
+  min-width: 180px;
+  max-width: 360px;
+  margin-left: auto;
   display: flex;
   gap: 8px;
 }
@@ -95,8 +134,9 @@ header form {
 header input {
   flex: 1;
   border-radius: 999px;
-  padding: 10px 18px;
-  background: #ffffff;
+  padding: 9px 16px;
+  background: var(--panel);
+  color: var(--tx);
   border: 1px solid var(--line);
   box-shadow: inset 0 1px 2px rgba(31, 26, 23, 0.03);
 }
@@ -107,16 +147,43 @@ header input:focus {
   box-shadow: 0 0 0 3px rgba(166, 124, 55, 0.14);
 }
 
+.hdr-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-btn {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--tx);
+  border-radius: 999px;
+  padding: 8px 14px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.theme-btn:hover {
+  border-color: var(--ac);
+  color: var(--ac);
+  background: var(--panel-alt);
+}
+
 header a[href="/cart"] {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  padding: 9px 18px;
+  padding: 8px 16px;
   border: 1px solid var(--line);
-  background: #ffffff;
+  background: var(--panel);
+  color: var(--tx);
   border-radius: 999px;
   transition: all .2s ease;
+  white-space: nowrap;
 }
 
 header a[href="/cart"]:hover {
@@ -139,7 +206,7 @@ main {
 }
 
 /* Inputs & Buttons */
-input, select, button, .btn {
+input, select, textarea, button, .btn {
   font: inherit;
   padding: 10px 16px;
   border-radius: 10px;
@@ -149,7 +216,7 @@ input, select, button, .btn {
   transition: all .2s ease;
 }
 
-input:focus, select:focus {
+input:focus, select:focus, textarea:focus {
   outline: none;
   border-color: var(--ac);
   box-shadow: 0 0 0 3px rgba(166, 124, 55, 0.14);
@@ -158,7 +225,7 @@ input:focus, select:focus {
 button, .btn {
   background: var(--tx);
   border-color: var(--tx);
-  color: #ffffff;
+  color: var(--bg);
   font-weight: 500;
   font-size: 13px;
   letter-spacing: 0.06em;
@@ -172,12 +239,9 @@ button, .btn {
 button:hover, .btn:hover {
   background: var(--ac);
   border-color: var(--ac);
+  color: #ffffff;
   transform: translateY(-1px);
   box-shadow: var(--shadow-sm);
-}
-
-button:active, .btn:active {
-  transform: translateY(0);
 }
 
 button:disabled {
@@ -187,7 +251,15 @@ button:disabled {
   box-shadow: none;
 }
 
-/* Bright Acoustic Hero */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Hero & Readable Gradient Overlay */
 .hero {
   position: relative;
   padding: 88px 24px 72px;
@@ -196,7 +268,7 @@ button:disabled {
   border-radius: 24px;
   background:
     radial-gradient(ellipse at top center, rgba(166, 124, 55, 0.12) 0%, rgba(250, 247, 242, 0) 68%),
-    linear-gradient(180deg, #ffffff 0%, #f5efe6 100%);
+    linear-gradient(180deg, var(--panel) 0%, var(--panel-alt) 100%);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-sm);
 }
@@ -214,6 +286,42 @@ button:disabled {
   margin: 0 auto 24px;
   color: var(--mut);
   font-size: 16px;
+}
+
+.hero-overlay {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(20, 18, 16, 0.80) 0%, rgba(20, 18, 16, 0.30) 62%, transparent 100%);
+  pointer-events: none;
+}
+
+.trust-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin: 24px 0 36px;
+}
+
+.trust-item {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 18px;
+  font-size: 13.5px;
+  color: var(--mut);
+  text-align: center;
+}
+
+.trust-item b {
+  color: var(--tx);
+  display: block;
+  margin-bottom: 2px;
 }
 
 /* Filters */
@@ -258,13 +366,8 @@ button:disabled {
   transition: transform .45s cubic-bezier(.2,.8,.2,1);
 }
 
-.pc:hover img {
-  transform: scale(1.04);
-}
-
-.pc div {
-  padding: 16px 18px 20px;
-}
+.pc:hover img { transform: scale(1.04); }
+.pc div { padding: 16px 18px 20px; }
 
 .pc h3 {
   margin: 4px 0 8px;
@@ -348,22 +451,52 @@ footer {
   text-align: center;
   color: var(--mut);
   font-size: 13px;
-  letter-spacing: 0.05em;
   padding: 40px 20px;
   border-top: 1px solid var(--line);
-  background: #f5efe6;
+  background: var(--panel-alt);
+}
+
+footer .about-blurb {
+  max-width: 560px;
+  margin: 0 auto 12px;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+@media (max-width: 860px) {
+  header form { order: 3; max-width: none; width: 100%; margin-left: 0; }
+  .top-nav { gap: 14px; }
 }
 
 @media (max-width: 720px) {
   .two { grid-template-columns: 1fr; }
   header { padding: 14px 16px; }
-  header .logo { font-size: 22px; }
+  header .logo img { height: 40px; }
   .hero { padding: 56px 16px 44px; }
 }
 `;
 
+const headJs = `
+(function() {
+  var saved = localStorage.getItem('sentio_theme') || 'light';
+  if (saved === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  window.toggleTheme = function() {
+    var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    var next = cur === 'dark' ? 'light' : 'dark';
+    if (next === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    else document.documentElement.removeAttribute('data-theme');
+    localStorage.setItem('sentio_theme', next);
+    var b = document.getElementById('theme-btn');
+    if (b) b.textContent = next === 'dark' ? 'Light' : 'Dark';
+  };
+})();
+`;
+
 const js = `
 (function() {
+  var b = document.getElementById('theme-btn');
+  if (b) b.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? 'Light' : 'Dark';
+
   var bar = document.getElementById('progress');
   window.addEventListener('scroll', function() {
     var h = document.documentElement;
@@ -393,15 +526,28 @@ export function shop(title: string, body: string, o: { cart: number; desc?: stri
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<style>${css}</style></head><body>
+<style>${css}</style><script>${headJs}</script></head><body>
 <div id="progress"></div>
 <header>
-  <a class="logo" href="/">${esc(CONFIG.storeName)}</a>
+  <a class="logo" href="/">
+    <img class="logo-light" src="/logo-black.png" alt="${esc(CONFIG.storeName)}">
+    <img class="logo-dark" src="/logo-white.png" alt="${esc(CONFIG.storeName)}">
+  </a>
+  <nav class="top-nav">
+    <a href="/products">Shop</a>
+    <a href="/#categories">Categories</a>
+  </nav>
   <form action="/products"><input name="q" value="${esc(o.q || '')}" placeholder="${t('searchPlaceholder')}"><button>${t('search')}</button></form>
-  <a href="/cart">${t('cart')} (${o.cart})</a>
+  <div class="hdr-right">
+    <button id="theme-btn" class="theme-btn" type="button" onclick="toggleTheme()">Dark</button>
+    <a href="/cart">${t('cart')} (${o.cart})</a>
+  </div>
 </header>
 <main>${body}</main>
-<footer>${esc(CONFIG.storeName)} · ${t('footer')}</footer>
+<footer>
+  <p class="about-blurb"><b>${esc(CONFIG.storeName)}</b> — Curated musical instruments and accessories from Jakarta for students, hobbyists, and performers.</p>
+  <div>${esc(CONFIG.storeName)} · ${t('footer')}</div>
+</footer>
 <script>${js}</script>
 </body></html>`;
 }
