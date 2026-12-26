@@ -17,6 +17,7 @@ export const CONFIG = {
     { label: 'Brands & categories', href: '/admin/catalog', permission: 'product.edit' },
     { label: 'Orders', href: '/admin/orders', permission: 'order.view' },
     { label: 'Promo codes', href: '/admin/promos', permission: 'promo.view' },
+    { label: 'Campaigns', href: '/admin/campaigns', permission: 'campaign.view' },
     { label: 'Settings', href: '/admin/settings', permission: 'settings.manage' },
     // Phase 5+: Reports, Audit log
   ] as { label: string; href: string; permission: string | null }[],

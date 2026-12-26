@@ -72,3 +72,11 @@ New: `migrations/0003_phase5_operations.sql` (run `npm run db:remote` BEFORE dep
 `src/services/report-sql.ts`, `src/services/traffic.ts`. Changed: `orders.ts` (follow-up, notes, edit), `shop.ts` (WhatsApp messages), `protected.ts`, `index.ts`.
 Permissions added: `order.note` (notes and follow-up log) and `order.edit` (edit delivery details). Give them to other roles under Admin > Roles & permissions.
 Traffic: page views are logged without IP addresses (daily-changing one-way visitor hash) and deleted after 90 days. Mention analytics in your privacy policy.
+
+## Phase 6: front-page campaigns (added)
+
+New: `migrations/0004_campaigns.sql` (run `npm run db:remote` BEFORE deploying), `src/routes/admin/campaigns.ts` (Admin > Campaigns),
+`src/services/campaigns.ts` (carousel), `src/services/campaign-sql.ts`, `src/routes/store/campaigns.ts` (banner click counter at /c/:id).
+Changed: `src/routes/store/home.ts` (carousel above the hero; the hero is hidden while a campaign is live), `src/index.ts`, `src/services/traffic.ts`, `src/store/checkout-text.ts`.
+Add the menu line in `src/config.ts`: { label: 'Campaigns', href: '/admin/campaigns', permission: 'campaign.view' }
+Permissions: `campaign.view` and `campaign.manage` (given to IT Admin and Pricing & Promo Staff).

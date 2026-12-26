@@ -11,6 +11,8 @@ import adminSettings from './routes/admin/settings';
 import adminDashboard from './routes/admin/dashboard';
 import { logView } from './services/traffic';
 import checkout from './routes/store/checkout';
+import storeCampaigns from './routes/store/campaigns';
+import adminCampaigns from './routes/admin/campaigns';
 
 const app = new Hono<AppEnv>();
 
@@ -53,6 +55,7 @@ app.get('/media/:key', async (c) => {
 
 app.route('/', store);
 app.route('/', checkout);
+app.route('/', storeCampaigns);   // banner click counter at /c/:id
 app.route('/admin', adminAuth);      // /admin/login (public)
 app.route('/admin', adminProtected); // everything else requires login
 app.route('/admin', adminProducts);  // products, brands, categories
@@ -60,6 +63,7 @@ app.route('/admin', adminOrders);
 app.route('/admin', adminPromos);
 app.route('/admin', adminSettings);
 app.route('/admin', adminDashboard); // dashboard at /admin, CSV exports
+app.route('/admin', adminCampaigns);  // front-page campaigns
 // Add new feature routes here, e.g. app.route('/admin/products', adminProducts);
 
 export default app;

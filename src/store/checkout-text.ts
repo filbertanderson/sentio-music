@@ -1,5 +1,6 @@
 // Customer-facing words for checkout and orders (Indonesian). English can be added in text.ts under `en`.
 export const checkoutId = {
+  useCode: 'Gunakan kode', copy: 'Salin', copied: 'Tersalin',
   checkoutTitle: 'Checkout', recipient: 'Data penerima', fullName: 'Nama lengkap', phone: 'No. WhatsApp / HP', email: 'Email (opsional)',
   addressLabel: 'Alamat lengkap', city: 'Kota / Kabupaten', province: 'Provinsi', postal: 'Kode pos', choose: 'Pilih provinsi',
   promoCode: 'Kode promo', applyPromo: 'Terapkan', promoApplied: 'Kode promo diterapkan.', discount: 'Diskon', shipping: 'Ongkos kirim',

@@ -4,6 +4,7 @@ import type { AppEnv } from '../../types';
 import { esc } from '../../views/layout';
 import { shop } from '../../views/store-layout';
 import { t } from '../../store/text';
+import { campaignCarousel } from '../../services/campaigns';
 
 const r = new Hono<AppEnv>();
 
@@ -37,7 +38,8 @@ r.get('/', async (c) => {
     LEFT JOIN brands b ON b.id=p.brand_id WHERE p.is_active=1 ORDER BY p.id DESC LIMIT 8`).all<any>()).results;
   const cats = (await db.prepare(`SELECT ca.name,ca.slug FROM categories ca
     WHERE EXISTS (SELECT 1 FROM products p WHERE p.category_id=ca.id AND p.is_active=1) ORDER BY ca.name`).all<any>()).results;
-  return c.html(shop(t('shopNow'), `<div class="hero"><h1>${t('heroSub')}</h1><p><a class="btn" href="/products">${t('shopNow')}</a></p></div>
+  const banner = await campaignCarousel(c);
+  return c.html(shop(t('shopNow'), `${banner}<div class="hero"${banner ? ' hidden' : ''}><h1>${t('heroSub')}</h1><p><a class="btn" href="/products">${t('shopNow')}</a></p></div>
     <h2>${t('categories')}</h2><p>${cats.map((x) => `<a class="btn" style="margin:4px;background:var(--panel);color:var(--tx);border-color:var(--line)" href="/products?category=${esc(x.slug)}">${esc(x.name)}</a>`).join('')}</p>
     <h2>${t('newArrivals')}</h2><div class="grid">${items.map(card).join('')}</div>
     <p><a href="/products">${t('viewAll')} →</a></p>`, { cart: count(readCart(c)) }));

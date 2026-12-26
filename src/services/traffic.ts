@@ -9,7 +9,7 @@ async function getSalt(db: D1Database) {
   return salt;
 }
 
-const BOT = /bot|crawl|spider|slurp|facebookexternalhit|preview|monitor|uptime|headless|curl|wget|python|go-http/i;
+export const BOT = /bot|crawl|spider|slurp|facebookexternalhit|preview|monitor|uptime|headless|curl|wget|python|go-http/i;
 
 // Privacy: no IP address is stored. A visitor is a one-way hash that changes every day.
 export async function logView(c: Context<any>) {

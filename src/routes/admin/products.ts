@@ -30,6 +30,7 @@ const opts = (rows: any[], sel: unknown) =>
 // ---------- Product list ----------
 r.get('/products', requirePerm('product.view'), async (c) => {
   const auth = c.get('auth');
+  const canEdit = auth.perms.has('product.edit');
   const q = (c.req.query('q') || '').trim();
   const pg = Math.max(1, intOr(c.req.query('page'), 1));
   const per = 25;
@@ -39,13 +40,88 @@ r.get('/products', requirePerm('product.view'), async (c) => {
      WHERE (?1='' OR p.name LIKE ?2 OR p.sku LIKE ?2) ORDER BY p.id DESC LIMIT ?3 OFFSET ?4`)
     .bind(q, `%${q}%`, per + 1, (pg - 1) * per).all<any>()).results;
   const more = rows.length > per;
-  const body = rows.slice(0, per).map((p) => `<tr><td><a href="/admin/products/${p.id}">${esc(p.name)}</a><br><small>${esc(p.sku)}</small></td>
-    <td>${esc(p.brand || '-')}<br><small>${esc(p.category || '-')}</small></td><td>${money(p.price)}</td>
-    <td>${p.stock}</td><td>${p.is_active ? 'Active' : 'Hidden'}</td></tr>`).join('');
+
+  const body = rows.slice(0, per).map((p) => `<tr>
+    ${canEdit ? `<td style="width:36px"><input type="checkbox" class="row-chk" name="ids" value="${p.id}"></td>` : ''}
+    <td><a href="/admin/products/${p.id}">${esc(p.name)}</a><br><small>${esc(p.sku)}</small></td>
+    <td>${esc(p.brand || '-')}<br><small>${esc(p.category || '-')}</small></td>
+    <td>${money(p.price)}</td>
+    <td>${p.stock}</td>
+    <td>${p.is_active ? 'Active' : 'Hidden'}</td>
+  </tr>`).join('');
+
   const nav = `${pg > 1 ? `<a href="?q=${encodeURIComponent(q)}&page=${pg - 1}">Previous</a> ` : ''}${more ? `<a href="?q=${encodeURIComponent(q)}&page=${pg + 1}">Next</a>` : ''}`;
+
+  const bulkBar = canEdit
+    ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 6px">
+         <small id="sel-count" style="color:var(--mut);margin-right:6px">0 selected</small>
+         <button type="submit" name="action" value="activate" class="sec">Set Active</button>
+         <button type="submit" name="action" value="hide" class="sec">Set Hidden</button>
+         <button type="submit" name="action" value="delete" class="sec" style="color:var(--danger);border-color:#f0cbc6" onclick="return confirm('Delete all selected products? This cannot be undone.')">Delete Selected</button>
+       </div>`
+    : '';
+
+  const bulkScript = canEdit
+    ? `<script>(function(){
+        var all=document.getElementById('sel-all');
+        var chks=function(){return document.querySelectorAll('.row-chk')};
+        var lbl=document.getElementById('sel-count');
+        function upd(){
+          var list=chks(), n=0;
+          list.forEach(function(cb){if(cb.checked)n++});
+          if(lbl) lbl.textContent=n+' selected';
+          if(all) all.checked=list.length>0 && n===list.length;
+        }
+        if(all){all.addEventListener('change',function(){chks().forEach(function(cb){cb.checked=all.checked});upd()})}
+        document.addEventListener('change',function(e){if(e.target&&e.target.classList&&e.target.classList.contains('row-chk'))upd()});
+        var f=document.getElementById('bulk-form');
+        if(f){f.addEventListener('submit',function(e){
+          var n=0; chks().forEach(function(cb){if(cb.checked)n++});
+          if(n===0){e.preventDefault();alert('Please select at least one product first.')}
+        })}
+      })();</script>`
+    : '';
+
+  const tableHtml = `<table>
+    <tr>
+      ${canEdit ? '<th style="width:36px"><input type="checkbox" id="sel-all" title="Select all"></th>' : ''}
+      <th>Product</th><th>Brand / category</th><th>Price</th><th>Stock</th><th>Status</th>
+    </tr>
+    ${body || `<tr><td colspan="${canEdit ? 6 : 5}">No products found.</td></tr>`}
+  </table>`;
+
   return c.html(page('Products', `<form method="get"><input name="q" value="${esc(q)}" placeholder="Search name or SKU">
-    <button class="sec">Search</button> ${auth.perms.has('product.edit') && auth.perms.has('product.edit_price') ? '<a href="/admin/products/new"><button type="button">New product</button></a>' : ''}</form>
-    <table><tr><th>Product</th><th>Brand / category</th><th>Price</th><th>Stock</th><th>Status</th></tr>${body || '<tr><td colspan="5">No products found.</td></tr>'}</table>${nav}`, auth));
+    <button class="sec">Search</button> ${canEdit && auth.perms.has('product.edit_price') ? '<a href="/admin/products/new"><button type="button">New product</button></a>' : ''}</form>
+    ${canEdit ? `<form id="bulk-form" method="post" action="/admin/products/bulk">${bulkBar}${tableHtml}</form>${bulkScript}` : tableHtml}
+    ${nav}`, auth));
+});
+
+// ---------- Bulk actions (activate / hide / delete) ----------
+r.post('/products/bulk', requirePerm('product.edit'), async (c) => {
+  const auth = c.get('auth');
+  const form = await c.req.formData();
+  const action = String(form.get('action') || '');
+  const ids = form.getAll('ids').map((v) => Number(v)).filter((n) => Number.isFinite(n) && n > 0);
+
+  if (!ids.length) return c.redirect('/admin/products');
+
+  const placeholders = ids.map(() => '?').join(',');
+
+  if (action === 'activate') {
+    await c.env.DB.prepare(`UPDATE products SET is_active=1, updated_at=datetime('now') WHERE id IN (${placeholders})`)
+      .bind(...ids).run();
+    await audit(c.env.DB, auth.id, 'product.bulk_activate', 'product', ids.join(','), { count: ids.length });
+  } else if (action === 'hide') {
+    await c.env.DB.prepare(`UPDATE products SET is_active=0, updated_at=datetime('now') WHERE id IN (${placeholders})`)
+      .bind(...ids).run();
+    await audit(c.env.DB, auth.id, 'product.bulk_hide', 'product', ids.join(','), { count: ids.length });
+  } else if (action === 'delete') {
+    await c.env.DB.prepare(`DELETE FROM product_images WHERE product_id IN (${placeholders})`).bind(...ids).run();
+    await c.env.DB.prepare(`DELETE FROM products WHERE id IN (${placeholders})`).bind(...ids).run();
+    await audit(c.env.DB, auth.id, 'product.bulk_delete', 'product', ids.join(','), { count: ids.length, ids });
+  }
+
+  return c.redirect('/admin/products');
 });
 
 // ---------- Shared form ----------
