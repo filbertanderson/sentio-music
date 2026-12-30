@@ -529,6 +529,7 @@ export function shop(title: string, body: string, o: { cart: number; desc?: stri
   return `<!doctype html><html lang="${CONFIG.storeLang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} | ${esc(CONFIG.storeName)}</title>
 <meta name="description" content="${esc((o.desc || t('heroSub')).slice(0, 155))}">
+<meta name="google-site-verification" content="3K4UDnSarNSDgtYzUHFtxylBJepD7CbhKPELgH7gxmE" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">

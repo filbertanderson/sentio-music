@@ -16,6 +16,7 @@ export const CONFIG = {
     { label: 'Brands & categories', href: '/admin/catalog', permission: 'product.edit' },
     { label: 'Campaigns', href: '/admin/campaigns', permission: 'campaign.view' },
     { label: 'Promo codes', href: '/admin/promos', permission: 'promo.view' },
+    { label: 'Loyalty', href: '/admin/loyalty', permission: 'order.view' },
     { label: 'Admins', href: '/admin/admins', permission: 'admin.manage' },
     { label: 'Roles & permissions', href: '/admin/roles', permission: 'role.manage' },
     { label: 'Settings', href: '/admin/settings', permission: 'settings.manage' },

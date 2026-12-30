@@ -230,11 +230,13 @@ r.get('/orders/:id', requirePerm('order.view'), async (c) => {
     ${timeline}
     ${o.status === 'pending_payment' ? `<br><small>Expires ${esc(fmtDate(o.expires_at))}</small>` : ''}
     <p><b>Amount to match on the bank statement: ${money(o.total)}</b>${o.unique_code ? ` (includes unique code ${o.unique_code})` : ''}</p>${actions}
-    ${o.payment_verified_at ? `<p><small>Payment verified ${esc(fmtDate(o.payment_verified_at))}</small></p>` : ''}</div>
+    ${o.payment_verified_at ? `<p><small>Payment verified ${esc(fmtDate(o.payment_verified_at))}</small></p>` : ''}
+    ${o.points_earned > 0 ? `<p><small style="color:#2f7d3b">Points awarded: +${Number(o.points_earned).toLocaleString('id-ID')} pts${o.points_awarded_at ? ' (' + esc(fmtDate(o.points_awarded_at)) + ')' : ''}</small></p>` : ''}</div>
     <div class="card"><b>Customer</b><br>${esc(o.customer_name)} · ${esc(o.customer_phone)}${o.customer_email ? ' · ' + esc(o.customer_email) : ''}
     <br>${esc(o.address)}, ${esc(o.city)}, ${esc(o.province)} ${esc(o.postal_code)}${o.tracking_number ? `<br>Tracking: <b>${esc(o.tracking_number)}</b>` : ''}</div>
     <table><tr><th>Item</th><th>Qty</th><th>Price</th></tr>${items.map((i) => `<tr><td>${esc(i.product_name)}</td><td>${i.quantity}</td><td>${money(i.unit_price * i.quantity)}</td></tr>`).join('')}
     <tr><td colspan="2">Subtotal</td><td>${money(o.subtotal)}</td></tr>${o.discount ? `<tr><td colspan="2">Discount</td><td>- ${money(o.discount)}</td></tr>` : ''}
+    ${o.points_used ? `<tr><td colspan="2">Points redeemed</td><td style="color:#2f7d3b">- ${money(o.points_used)}</td></tr>` : ''}
     <tr><td colspan="2">Shipping</td><td>${money(o.shipping_fee)}</td></tr>${o.unique_code ? `<tr><td colspan="2">Unique code</td><td>${money(o.unique_code)}</td></tr>` : ''}
     <tr><th colspan="2">Total</th><th>${money(o.total)}</th></tr></table>${extra}
     <p class="no-print" style="display:flex;gap:12px;align-items:center;margin-top:18px">
@@ -246,16 +248,39 @@ r.get('/orders/:id', requirePerm('order.view'), async (c) => {
 r.post('/orders/:id/status', requirePerm('order.verify_payment'), async (c) => {
   const db = c.env.DB, auth = c.get('auth'), id = Number(c.req.param('id'));
   const f = await c.req.parseBody(), to = String(f.to || '');
-  const o = await db.prepare('SELECT status FROM orders WHERE id=?').bind(id).first<any>();
+  const o = await db.prepare('SELECT id,order_number,status,customer_id,subtotal,points_used,points_awarded_at FROM orders WHERE id=?').bind(id).first<any>();
   if (!o || !NEXT[o.status]?.includes(to)) return c.text('That status change is not allowed.', 400);
-  if (to === 'cancelled') await cancelOrder(db, id, auth.id, 'admin');
-  else {
+  if (to === 'cancelled') {
+    await cancelOrder(db, id, auth.id, 'admin');
+    // Refund any redeemed points back to the customer
+    if (o.customer_id && Number(o.points_used) > 0) {
+      await db.batch([
+        db.prepare('UPDATE customers SET points_balance=points_balance+? WHERE id=?').bind(Number(o.points_used), o.customer_id),
+        db.prepare(`INSERT INTO point_transactions (customer_id,order_id,amount,kind,note) VALUES (?,?,?,'refund',?)`)
+          .bind(o.customer_id, id, Number(o.points_used), `Refunded from cancelled order ${o.order_number}`),
+      ]);
+    }
+  } else {
     const tracking = String(f.tracking || '').trim().slice(0, 60);
     if (to === 'shipped' && !tracking) return c.text('Tracking number required', 400);
     await db.prepare(`UPDATE orders SET status=?1,updated_at=datetime('now'),
       payment_verified_by=CASE WHEN ?1='paid' THEN ?2 ELSE payment_verified_by END,
       payment_verified_at=CASE WHEN ?1='paid' THEN datetime('now') ELSE payment_verified_at END,
       tracking_number=CASE WHEN ?1='shipped' THEN ?3 ELSE tracking_number END WHERE id=?4`).bind(to, auth.id, tracking, id).run();
+
+    // Award 5% loyalty points when order is marked Completed (once only)
+    if (to === 'completed' && o.customer_id && !o.points_awarded_at) {
+      const earned = Math.floor(Number(o.subtotal) * 0.05);
+      if (earned > 0) {
+        await db.batch([
+          db.prepare('UPDATE customers SET points_balance=points_balance+? WHERE id=?').bind(earned, o.customer_id),
+          db.prepare(`UPDATE orders SET points_earned=?,points_awarded_at=datetime('now') WHERE id=?`).bind(earned, id),
+          db.prepare(`INSERT INTO point_transactions (customer_id,order_id,amount,kind,note) VALUES (?,?,?,'earn',?)`)
+            .bind(o.customer_id, id, earned, `5% earned on order ${o.order_number}`),
+        ]);
+      }
+    }
+
     await audit(db, auth.id, `order.${to}`, 'order', id, { from: o.status });
   }
   return c.redirect(back(f, id));

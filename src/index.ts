@@ -12,6 +12,7 @@ import adminOrders from './routes/admin/orders';
 import adminPromos from './routes/admin/promos';
 import adminSettings from './routes/admin/settings';
 import adminDashboard from './routes/admin/dashboard';
+import adminLoyalty from './routes/admin/loyalty';
 import { logView } from './services/traffic';
 import checkout from './routes/store/checkout';
 import storeCampaigns from './routes/store/campaigns';
@@ -70,5 +71,6 @@ app.route('/admin', adminPromos);
 app.route('/admin', adminSettings);
 app.route('/admin', adminDashboard); // dashboard at /admin, CSV exports
 app.route('/admin', adminCampaigns);  // front-page campaigns
+app.route('/admin', adminLoyalty);   // loyalty & points console
 
 export default app;
