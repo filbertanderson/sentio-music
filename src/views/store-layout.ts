@@ -122,6 +122,105 @@ header .logo img {
   border-bottom-color: var(--ac);
 }
 
+/* Interactive Games Dropdown */
+.nav-dd {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.nav-dd-btn {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--tx);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all .18s ease;
+}
+
+.nav-dd-btn:hover,
+.nav-dd.open .nav-dd-btn {
+  background: transparent;
+  border-color: transparent;
+  border-bottom-color: var(--ac);
+  color: var(--ac);
+  transform: none;
+  box-shadow: none;
+}
+
+.nav-dd-btn svg {
+  transition: transform .18s ease;
+}
+
+.nav-dd.open .nav-dd-btn svg,
+.nav-dd:hover .nav-dd-btn svg {
+  transform: rotate(180deg);
+}
+
+.nav-dd-menu {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 0;
+  min-width: 248px;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity .16s ease, transform .16s ease, visibility .16s ease;
+  z-index: 90;
+}
+
+.nav-dd:hover .nav-dd-menu,
+.nav-dd:focus-within .nav-dd-menu,
+.nav-dd.open .nav-dd-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.nav-dd-menu a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border-bottom: none;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--tx);
+}
+
+.nav-dd-menu a:hover {
+  background: var(--panel-alt);
+  color: var(--ac);
+  border-bottom: none;
+}
+
+.nav-dd-menu a strong {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.nav-dd-menu a small {
+  font-size: 12px;
+  color: var(--mut);
+  font-weight: 400;
+}
+
 header form {
   flex: 1;
   min-width: 180px;
@@ -522,6 +621,20 @@ const js = `
       });
     });
   }
+
+  var dd = document.getElementById('games-dd');
+  if (dd) {
+    var ddBtn = dd.querySelector('.nav-dd-btn');
+    ddBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      var open = dd.classList.toggle('open');
+      ddBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.addEventListener('click', function() {
+      dd.classList.remove('open');
+      ddBtn.setAttribute('aria-expanded', 'false');
+    });
+  }
 })();
 `;
 
@@ -543,6 +656,24 @@ export function shop(title: string, body: string, o: { cart: number; desc?: stri
   <nav class="top-nav">
     <a href="/products">Shop</a>
     <a href="/#categories">Categories</a>
+    <div class="nav-dd" id="games-dd">
+      <button type="button" class="nav-dd-btn" aria-expanded="false" aria-haspopup="true">
+        Interactive Games
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+      <div class="nav-dd-menu" role="menu">
+        <a href="/ar-music.html" role="menuitem">
+          <strong>AR Studio</strong>
+          <small>Webcam AR virtual chord instrument</small>
+        </a>
+        <a href="/rythm-game.html" role="menuitem">
+          <strong>Sentio Rhythm</strong>
+          <small>Timing trainer &amp; 16-hit calibration</small>
+        </a>
+      </div>
+    </div>
   </nav>
   <form action="/products"><input name="q" value="${esc(o.q || '')}" placeholder="${t('searchPlaceholder')}"><button>${t('search')}</button></form>
   <div class="hdr-right">
