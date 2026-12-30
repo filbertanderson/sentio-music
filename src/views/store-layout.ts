@@ -172,7 +172,7 @@ header input:focus {
   background: var(--panel-alt);
 }
 
-header a[href="/cart"] {
+header a[href="/cart"], header a[href="/account"] {
   font-size: 12.5px;
   font-weight: 500;
   letter-spacing: 0.06em;
@@ -186,7 +186,7 @@ header a[href="/cart"] {
   white-space: nowrap;
 }
 
-header a[href="/cart"]:hover {
+header a[href="/cart"]:hover, header a[href="/account"]:hover {
   border-color: var(--ac);
   color: var(--ac);
   transform: translateY(-1px);
@@ -242,6 +242,12 @@ button:hover, .btn:hover {
   color: #ffffff;
   transform: translateY(-1px);
   box-shadow: var(--shadow-sm);
+}
+
+button.sec, .btn.sec {
+  background: var(--panel);
+  color: var(--tx);
+  border-color: var(--line);
 }
 
 button:disabled {
@@ -540,13 +546,14 @@ export function shop(title: string, body: string, o: { cart: number; desc?: stri
   <form action="/products"><input name="q" value="${esc(o.q || '')}" placeholder="${t('searchPlaceholder')}"><button>${t('search')}</button></form>
   <div class="hdr-right">
     <button id="theme-btn" class="theme-btn" type="button" onclick="toggleTheme()">Dark</button>
+    <a href="/account">Account</a>
     <a href="/cart">${t('cart')} (${o.cart})</a>
   </div>
 </header>
 <main>${body}</main>
 <footer>
   <p class="about-blurb"><b>${esc(CONFIG.storeName)}</b> — Curated musical instruments and accessories from Jakarta for students, hobbyists, and performers.</p>
-  <div>${esc(CONFIG.storeName)} · ${t('footer')}</div>
+  <div>${esc(CONFIG.storeName)} · ${t('footer')} · <a href="/privacy" style="text-decoration:underline">Privacy Policy</a></div>
 </footer>
 <script>${js}</script>
 </body></html>`;

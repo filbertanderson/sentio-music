@@ -1,6 +1,9 @@
 import { Hono } from 'hono';
 import type { AppEnv } from './types';
 import { hashPassword } from './auth/password';
+import customerAuth from './routes/store/auth';
+import customerAccount from './routes/store/account';
+import legal from './routes/store/legal';
 import store from './routes/store/home';
 import adminAuth from './routes/admin/auth';
 import adminProtected from './routes/admin/protected';
@@ -53,6 +56,9 @@ app.get('/media/:key', async (c) => {
   return new Response(obj.body, { headers });
 });
 
+app.route('/', customerAuth);
+app.route('/', customerAccount);
+app.route('/', legal);
 app.route('/', store);
 app.route('/', checkout);
 app.route('/', storeCampaigns);   // banner click counter at /c/:id
@@ -64,6 +70,5 @@ app.route('/admin', adminPromos);
 app.route('/admin', adminSettings);
 app.route('/admin', adminDashboard); // dashboard at /admin, CSV exports
 app.route('/admin', adminCampaigns);  // front-page campaigns
-// Add new feature routes here, e.g. app.route('/admin/products', adminProducts);
 
 export default app;
